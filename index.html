@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vida a los 80 - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <header class="mb-8 flex flex-col gap-4 rounded-[32px] border border-white/10 bg-slate-900/80 p-8 shadow-2xl shadow-slate-950/30">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <p class="text-sm uppercase tracking-[0.28em] text-cyan-400/80">Dashboard vital</p>
+                    <h1 class="mt-3 text-4xl font-semibold text-white sm:text-5xl">Vida a los 80</h1>
+                    <p class="mt-4 max-w-2xl text-slate-300">Interpreta tu tiempo de vida con un tablero moderno, datos fáciles de leer y gráficos que muestran tu progreso hacia los 80 años.</p>
+                </div>
+                <div class="rounded-[28px] bg-slate-950/90 px-5 py-4 text-right shadow-xl shadow-slate-950/30">
+                    <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Actualiza</p>
+                    <p class="mt-3 text-3xl font-semibold text-cyan-300">Interactiva</p>
+                    <p class="mt-1 text-sm text-slate-400">Cada cambio se refleja en tiempo real.</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
+            <aside class="space-y-6">
+                <section class="glass-card rounded-[32px] p-6 shadow-2xl shadow-slate-950/20">
+                    <h2 class="text-xl font-semibold text-white">Configuración</h2>
+                    <p class="mt-2 text-sm text-slate-400">Ingresa tus datos para ver tu estado de vida y métricas personales.</p>
+                    <div class="mt-6 space-y-5">
+                        <div id="error" class="hidden rounded-3xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"></div>
+                        <form id="form" class="space-y-5">
+                            <div class="space-y-2">
+                                <label for="birthDate" class="text-sm font-medium text-slate-300">Fecha de nacimiento</label>
+                                <input id="birthDate" type="date" class="w-full rounded-3xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-slate-100 outline-none transition duration-300 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20" required>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="sleepHours" class="text-sm font-medium text-slate-300">Horas de sueño diarias</label>
+                                <input id="sleepHours" type="number" min="0" max="24" step="0.5" placeholder="8" class="w-full rounded-3xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-slate-100 outline-none transition duration-300 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20" required>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="workHours" class="text-sm font-medium text-slate-300">Horas de trabajo diarias</label>
+                                <input id="workHours" type="number" min="0" max="24" step="0.5" placeholder="8" class="w-full rounded-3xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-slate-100 outline-none transition duration-300 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20" required>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <button type="submit" class="rounded-3xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300">Calcular</button>
+                                <button type="reset" class="rounded-3xl border border-slate-700 bg-slate-950/80 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:bg-slate-800">Limpiar</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="glass-card rounded-[32px] p-6 shadow-2xl shadow-slate-950/20">
+                    <h3 class="text-lg font-semibold text-white">Detalles rápidos</h3>
+                    <div class="mt-5 space-y-4">
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-4">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Edad actual</p>
+                            <p id="age" class="mt-3 text-2xl font-semibold text-white">--</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-4">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Progreso</p>
+                            <p id="lifePercentage" class="mt-3 text-2xl font-semibold text-cyan-300">0%</p>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <main class="space-y-6">
+                <section class="glass-card rounded-[32px] p-6 shadow-2xl shadow-slate-950/20">
+                    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.24em] text-cyan-400/80">Cronómetro vital</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-white">Milisegundos restantes</h2>
+                        </div>
+                        <span class="inline-flex items-center rounded-full bg-slate-800/90 px-4 py-2 text-sm text-slate-300 ring-1 ring-white/5">Actualiza cada 25ms</span>
+                    </div>
+
+                    <div class="mt-8 rounded-[32px] border border-cyan-400/10 bg-slate-950/90 p-8 text-center">
+                        <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Tiempo restante hasta los 80</p>
+                        <p id="millisCounter" class="mt-5 font-mono text-4xl font-semibold leading-tight text-cyan-300 sm:text-5xl">000000000000000</p>
+                    </div>
+
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between text-sm text-slate-400">
+                            <span>% vida consumida</span>
+                            <span id="lifePercentLabel" class="text-white">0%</span>
+                        </div>
+                        <div class="mt-3 h-3 overflow-hidden rounded-full bg-slate-800">
+                            <div id="lifeProgressBar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="grid gap-6 xl:grid-cols-2">
+                    <article class="glass-card rounded-[32px] p-6 shadow-2xl shadow-slate-950/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm uppercase tracking-[0.24em] text-cyan-400/80">Distribución</p>
+                                <h3 class="mt-2 text-xl font-semibold text-white">Vida vivido / restante</h3>
+                            </div>
+                        </div>
+                        <div class="mt-6 h-80">
+                            <canvas id="lifeDonutChart"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="glass-card rounded-[32px] p-6 shadow-2xl shadow-slate-950/20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm uppercase tracking-[0.24em] text-cyan-400/80">Comparativo</p>
+                                <h3 class="mt-2 text-xl font-semibold text-white">Horas de sueño vs trabajo</h3>
+                            </div>
+                        </div>
+                        <div class="mt-6 h-80">
+                            <canvas id="sleepWorkBarChart"></canvas>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="glass-card rounded-[32px] p-6 shadow-2xl shadow-slate-950/20">
+                    <h3 class="text-lg font-semibold text-white">Estadísticas completas</h3>
+                    <div class="mt-6 grid gap-4 md:grid-cols-3">
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-5">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Vida transcurrida</p>
+                            <p id="lifeLived" class="mt-3 text-base font-semibold text-white">--</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-5">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Vida restante</p>
+                            <p id="lifeRemaining" class="mt-3 text-base font-semibold text-white">--</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-5">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Sueño total</p>
+                            <p id="sleepLived" class="mt-3 text-base font-semibold text-white">--</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-5">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Sueño futuro</p>
+                            <p id="sleepRemaining" class="mt-3 text-base font-semibold text-white">--</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-5">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Trabajo total</p>
+                            <p id="workLived" class="mt-3 text-base font-semibold text-white">--</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-700/80 bg-slate-950/80 p-5">
+                            <p class="text-sm uppercase tracking-[0.24em] text-slate-400">Trabajo futuro</p>
+                            <p id="workRemaining" class="mt-3 text-base font-semibold text-white">--</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
